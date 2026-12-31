@@ -27,10 +27,11 @@ nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-vis
 .theme-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;transition:border-color .16s ease,background .16s ease}
 .theme-toggle:hover{border-color:var(--brand);background:var(--brand2)}
 .theme-toggle:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.theme-toggle-copy{display:flex;align-items:center;gap:9px;min-width:0;white-space:nowrap}
+.theme-toggle-copy{display:flex;align-items:center;gap:9px;min-width:0;flex:1;white-space:nowrap}
+.theme-toggle-full{display:inline;flex:none}
 .theme-toggle-compact{display:none}
 .theme-toggle-icon{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:7px;background:var(--card);color:var(--brand);font-size:16px;line-height:1}
-.theme-toggle-track{position:relative;width:32px;height:18px;flex:none;border-radius:99px;background:var(--line);transition:background .16s ease}
+.theme-toggle-track{position:relative;width:32px;height:18px;flex:none;margin-left:auto;border-radius:99px;background:var(--line);transition:background .16s ease}
 .theme-toggle[aria-checked="true"] .theme-toggle-track{background:var(--brand)}
 .theme-toggle-knob{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .16s ease}
 .theme-toggle[aria-checked="true"] .theme-toggle-knob{transform:translateX(14px)}
@@ -87,11 +88,11 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--bg)}
 @keyframes toast-in{from{opacity:0;transform:translate(-50%,10px) scale(.98)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .menu{display:none}
 @media(max-width:860px){.app{grid-template-columns:1fr}aside{position:sticky;top:0;z-index:10;display:block;height:auto;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line)}.mobile-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.logo{padding:2px 4px 7px}.mobile-menu-btn{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.mobile-menu-btn:hover{background:var(--brand2);border-color:var(--brand)}.mobile-menu-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}.mobile-menu-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mobile-nav{display:none}.mobile-nav.open{display:flex;flex-direction:column;gap:3px;margin-top:5px;padding:7px 0;border-top:1px solid var(--line)}.mobile-nav a{width:100%}.mobile-nav .navitem{width:100%;padding:9px 10px}.side-foot{display:none}.mobile-nav.open~.side-foot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%;margin:0;padding:8px 2px 2px;font-size:13px}.side-identity{white-space:nowrap}.side-theme,.side-signout{margin:0}.side-theme .theme-toggle{width:auto;min-width:124px;min-height:36px;padding:5px 8px}.side-signout .btn{width:auto;min-width:76px;min-height:36px;padding:5px 8px}.k4{grid-template-columns:1fr 1fr}.k2{grid-template-columns:1fr}main{padding:14px}.form{grid-template-columns:1fr}}
-@media(max-width:420px){.mobile-nav.open~.side-foot{grid-template-columns:1fr 1fr;column-gap:8px;row-gap:6px}.side-identity{grid-column:1/-1}.side-theme .theme-toggle,.side-signout .btn{width:100%;min-width:0;min-height:36px}.theme-toggle-full{display:none}.theme-toggle-compact{display:inline}}
+@media(max-width:420px){.mobile-nav.open~.side-foot{grid-template-columns:1fr 1fr;column-gap:8px;row-gap:6px}.side-identity{grid-column:1/-1}.side-theme .theme-toggle,.side-signout .btn{width:100%;min-width:0;min-height:36px}.side-theme .theme-toggle{gap:6px;padding:5px 8px}.side-theme .theme-toggle-copy{gap:6px}.side-theme .theme-toggle-icon{width:20px;height:20px}.side-theme .theme-toggle-full{font-size:13px}.theme-toggle-compact{display:none}}
 
 /* ---- additions for the React build ---- */
 .login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login-theme{position:fixed;top:16px;right:16px;z-index:5;width:138px}
+.login-theme{position:fixed;top:16px;right:16px;z-index:5;width:190px;max-width:calc(100vw - 32px)}
 .login .card{width:min(380px,100%);display:grid;gap:12px}
 .login label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
 .err{color:var(--bad);font-size:14px}
