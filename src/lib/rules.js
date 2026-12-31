@@ -15,6 +15,7 @@ export const activeOnly = (list) => list.filter((i) => !isObsolete(i));
 export const msaResult = (grr) => (grr < 10 ? 'Acceptable' : grr <= 30 ? 'Conditional' : 'Not acceptable');
 export const latestMsa = (i) => i.msa?.studies.reduce((a, s) => (!a || s.date > a.date ? s : a), undefined);
 export const msaNextDue = (i) => {
+    if (i.msa?.dueDate) return i.msa.dueDate;
     const l = latestMsa(i);
     return i.msa && l ? addMonths(l.date, i.msa.intervalMonths) : '';
 };

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAll } from '../app/data';
@@ -25,9 +26,21 @@ export default function InstrumentDrawer({ tag, onClose }) {
     const { isAdmin } = useAuth();
     const modal = useModal();
     const run = useRun();
-    const i = d.items.find((x) => x.id === tag);
+    const summary = d.items.find((x) => x.id === tag);
+    const [detail, setDetail] = useState(null);
+    const [detailError, setDetailError] = useState('');
+    useEffect(() => {
+        let active = true;
+        setDetail(null);
+        setDetailError('');
+        api.getInstrument(tag).then((value) => { if (active) setDetail(value); })
+            .catch((error) => { if (active) setDetailError(error instanceof Error ? error.message : 'Could not load instrument details.'); });
+        return () => { active = false; };
+    }, [tag]);
+    const i = detail || summary;
     if (!i)
         return null;
+    if (!detail) return <p className="mute">{detailError || 'Loading instrument details…'}</p>;
     const sup = (id) => d.suppliers.find((s) => s.id === id);
     const rp = openRepair(i, d.repairs);
     const reps = d.repairs.filter((r) => r.tag === i.id);

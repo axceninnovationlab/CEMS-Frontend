@@ -52,7 +52,7 @@ export default function Dashboard() {
     const msaDue = act.filter((i) => i.msa && msaStatus(i, d.alertDays) !== 'valid').length;
     const msaCounts = { valid: 0, soon: 0, over: 0 };
     act.filter((i) => i.msa).forEach((i) => msaCounts[msaStatus(i, d.alertDays)]++);
-    const outcomes = ['Pass', 'Adjusted', 'Fail'].map((result) => ({ result, count: d.items.reduce((n, i) => n + i.calibrations.filter((c) => c.result === result).length, 0) }));
+    const outcomes = ['Pass', 'Adjusted', 'Fail'].map((result) => ({ result, count: d.calibrations.filter((c) => c.result === result).length }));
     const maxOutcome = Math.max(1, ...outcomes.map((x) => x.count));
     const open = d.repairs.filter((r) => r.status !== 'Restored').length;
     const recal = d.repairs.filter((r) => recalNeeded(r, d.items)).length;

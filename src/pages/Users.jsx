@@ -1,21 +1,35 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
+import { useAuth } from '../app/auth';
 import { useToast } from '../app/toast';
 import { Empty, Loading, PageHead } from '../components/ui';
 
 export default function Users() {
   const toast = useToast();
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const key = `cems-users-cache-v1:${user.id}`;
+  const [cached] = useState(() => {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(key) || 'null');
+      return Array.isArray(value) ? value : null;
+    } catch { return null; }
+  });
+  const [users, setUsers] = useState(cached || []);
+  const [loading, setLoading] = useState(!cached);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true); setError('');
-    try { setUsers(await api.listUsers()); }
+    if (!cached) setLoading(true);
+    setError('');
+    try {
+      const result = await api.listUsers();
+      setUsers(result);
+      try { sessionStorage.setItem(key, JSON.stringify(result)); } catch { /* Ignore full session storage. */ }
+    }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not load users'); }
     finally { setLoading(false); }
-  }, []);
+  }, [cached, key]);
   useEffect(() => { void load(); }, [load]);
 
   async function submit(e) {
@@ -25,7 +39,11 @@ export default function Users() {
     setBusy(true); setError('');
     try {
       const user = await api.createStaff({ name: String(form.get('name')).trim(), email: String(form.get('email')).trim(), password: String(form.get('password')) });
-      setUsers((current) => [...current, user]);
+      setUsers((current) => {
+        const updated = [...current, user];
+        try { sessionStorage.setItem(key, JSON.stringify(updated)); } catch { /* Ignore full session storage. */ }
+        return updated;
+      });
       formElement.reset();
       toast(`Staff account created for ${user.email}`, { type: 'success' });
     } catch (err) {
@@ -53,7 +71,7 @@ export default function Users() {
       <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Created</th></tr></thead>
       <tbody>{loading ? <tr><td colSpan={4}><Loading/></td></tr> : users.length ? users.map((user) => <tr key={user.id}>
         <td>{user.name || '—'}</td><td>{user.email}</td><td>{user.role}</td><td>{user.created_at ? new Date(user.created_at).toLocaleString() : '—'}</td>
-      </tr>) : <Empty cols={4}>No accounts found.</Empty>}</tbody>
+      </tr>) : error ? <tr><td colSpan={4} className="err">{error}</td></tr> : <Empty cols={4}>No accounts found.</Empty>}</tbody>
     </table></div></div>
     {!loading && error && users.length > 0 && <p className="err" role="alert">{error}</p>}
   </>);

@@ -10,7 +10,8 @@ export default function History() {
     if (!d.ready)
         return <Loading />;
     const lab = (id) => d.suppliers.find((s) => s.id === id)?.name || '—';
-    const rows = d.items.flatMap((i) => i.calibrations.map((c) => ({ i, c })))
+    const instrumentByTag = new Map(d.items.map((i) => [i.id, i]));
+    const rows = d.calibrations.map((c) => ({ i: instrumentByTag.get(c.instrumentTag) || { id: c.instrumentTag, name: c.instrumentName, type: c.type }, c }))
         .filter(({ i, c }) => (!res || c.result === res) && (!q || [i.id, i.name, i.type, c.certificateNo, lab(c.labId), c.date, fmt(c.date)].join(' ').toLowerCase().includes(q.toLowerCase())))
         .sort((a, b) => b.c.date.localeCompare(a.c.date));
     return (<>

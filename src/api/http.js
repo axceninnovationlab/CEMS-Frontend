@@ -48,7 +48,12 @@ const instrumentFromApi = (i) => ({
   calibrations: (i.hist || []).map((c) => ({ id: String(c.id), date: c.date, labName: c.lab,
     certificateNo: c.cert, result: c.result, fileId: c.fileId, enteredAt: c.entered, enteredBy: c.enteredBy,
     labId: c.labId == null ? undefined : String(c.labId) })),
-  msa: i.msaInterval ? { intervalMonths: Number(i.msaInterval), studies: (i.msaHist || []).map((s) => ({ ...s, id: String(s.id), enteredAt: s.entered })) } : undefined,
+  msa: i.msaInterval ? { intervalMonths: Number(i.msaInterval), dueDate: i.msaDue, studies: (i.msaHist || []).map((s) => ({ ...s, id: String(s.id), enteredAt: s.enteredAt || s.entered })) } : undefined,
+});
+const calibrationFromApi = (c) => ({
+  id: String(c.id), instrumentTag: c.tag, instrumentName: c.name, type: c.type, date: c.date,
+  labName: c.lab || '', labId: c.labId == null ? undefined : String(c.labId), certificateNo: c.cert,
+  result: c.result, fileId: c.fileId, enteredAt: c.enteredAt, enteredBy: c.enteredBy || '',
 });
 const repairFromApi = (r) => ({ ...r, id: String(r.id), supplierId: r.supplierId == null ? '' : String(r.supplierId),
   reportedDate: r.reported || '', appointmentDate: r.appt || '', expectedReturn: r.expected || '', closedDate: r.closed || '' });
@@ -78,6 +83,8 @@ export const httpApi = {
   listUsers: () => req('GET', '/users'),
   createStaff: (data) => req('POST', '/auth/register', { ...data, role: 'staff' }).then((result) => result.user),
   listInstruments: async () => (await req('GET', '/instruments')).map(instrumentFromApi),
+  listCalibrations: async () => (await req('GET', '/calibrations')).map(calibrationFromApi),
+  getInstrument: async (tag) => instrumentFromApi(await req('GET', `/instruments/${encodeURIComponent(tag)}`)),
   createInstrument: async (n) => {
     return instrumentFromApi(await req('POST', '/instruments', {
       id: n.id, name: n.name, type: n.type, model: n.model, serial: n.serial, loc: n.location,
