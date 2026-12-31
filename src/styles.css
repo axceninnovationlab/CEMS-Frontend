@@ -95,6 +95,13 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--bg)}
 .login-theme{position:fixed;top:16px;right:16px;z-index:5;width:190px;max-width:calc(100vw - 32px)}
 .login .card{width:min(380px,100%);display:grid;gap:12px}
 .login label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+.password-field{position:relative;display:flex;align-items:center;min-width:0}
+.password-field input{width:100%;padding-right:58px}
+.password-visibility{position:absolute;right:8px;border:0;border-radius:6px;background:transparent;color:var(--brand);font:inherit;font-size:13px;font-weight:700;padding:5px 7px;cursor:pointer}
+.password-visibility:hover{background:var(--brand2)}
+.password-visibility:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.auth-secondary{margin-top:4px}
+.notice{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--brand2);color:var(--ink)}
 .err{color:var(--bad);font-size:14px}
 .bar .grow{flex:1}
 .nowrap{white-space:nowrap}.small{font-size:14px}

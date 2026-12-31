@@ -14,8 +14,10 @@ export default function App() {
     const loc = useLocation();
     if (loading)
         return <p className="mute" style={{ padding: 24 }}>Loading…</p>;
-    if (!user)
-        return loc.pathname === '/login' ? <Login /> : <Navigate to="/login" replace state={{ from: loc.pathname }}/>;
+    if (!user) {
+        const publicAuthPaths = ['/login', '/forgot-password', '/reset-password'];
+        return publicAuthPaths.includes(loc.pathname) ? <Login /> : <Navigate to="/login" replace state={{ from: loc.pathname }}/>;
+    }
     const isAdmin = user.role === 'admin';
     return (<Routes>
       <Route path="/login" element={<Navigate to="/" replace/>}/>

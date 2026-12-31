@@ -73,6 +73,8 @@ export const httpApi = {
   logout: async () => { localStorage.removeItem(TOKEN_KEY); },
   me: async () => { if (!localStorage.getItem(TOKEN_KEY)) return null; try { return await req('GET', '/auth/me'); } catch (e) { if (e instanceof ApiError && e.status === 401) { localStorage.removeItem(TOKEN_KEY); return null; } throw e; } },
   register: (data) => req('POST', '/auth/register', data),
+  requestPasswordReset: (email) => req('POST', '/auth/forgot-password', { email }),
+  resetPassword: (token, password) => req('POST', '/auth/reset-password', { token, password }),
   listUsers: () => req('GET', '/users'),
   createStaff: (data) => req('POST', '/auth/register', { ...data, role: 'staff' }).then((result) => result.user),
   listInstruments: async () => (await req('GET', '/instruments')).map(instrumentFromApi),
