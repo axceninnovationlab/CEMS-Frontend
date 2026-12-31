@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../app/auth';
 import { useAll } from '../app/data';
 import { activeOnly, calStatus, msaStatus } from '../lib/rules';
@@ -9,9 +9,16 @@ import { ThemeToggle } from '../app/theme';
 const NAV = [['/', 'Dashboard'], ['/instruments', 'Instruments'], ['/repairs', 'Repairs'], ['/suppliers', 'Suppliers'], ['/alerts', 'Alerts'], ['/history', 'History'], ['/users', 'Staff accounts']];
 export default function Layout() {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [search, setSearch] = useState('');
     const location = useLocation();
+    const navigate = useNavigate();
     const { user, logout } = useAuth();
     const d = useAll();
+    const matches = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        if (q.length < 2) return [];
+        return d.items.filter((i) => [i.id, i.name, i.model, i.serial, i.location, i.owner].some((value) => String(value || '').toLowerCase().includes(q))).slice(0, 7);
+    }, [d.items, search]);
     let badge = 0;
     activeOnly(d.items).forEach((i) => { if (calStatus(i, d.alertDays) !== 'valid')
         badge++; if (i.msa && msaStatus(i, d.alertDays) !== 'valid')
@@ -52,6 +59,16 @@ export default function Layout() {
       </aside>
       <main>
         {IS_MOCK && <div className="banner">Running on built-in sample data (VITE_API_MODE=mock). Changes are kept only in this browser.</div>}
+        <div className="global-search">
+          <label className="sr-only" htmlFor="global-instrument-search">Search instruments</label>
+          <input id="global-instrument-search" type="search" autoComplete="off" placeholder="Find instrument by tag, name, serial, location or owner…" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => {
+            if (event.key === 'Escape') setSearch('');
+            if (event.key === 'Enter' && matches[0]) { navigate(`/instruments/${encodeURIComponent(matches[0].id)}`); setSearch(''); }
+          }}/>
+          {search.trim().length >= 2 && <div className="global-search-results" role="listbox" aria-label="Instrument search results">
+            {matches.length ? matches.map((i) => <button key={i.id} type="button" role="option" onClick={() => { navigate(`/instruments/${encodeURIComponent(i.id)}`); setSearch(''); }}><b className="mono">{i.id}</b><span>{i.name}</span><small>{i.location}{i.serial ? ` · S/N ${i.serial}` : ''}</small></button>) : <p>No matching instruments.</p>}
+          </div>}
+        </div>
         <Outlet />
       </main>
     </div>);

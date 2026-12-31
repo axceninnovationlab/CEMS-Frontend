@@ -5,6 +5,7 @@ import { useAll } from '../app/data';
 import { useModal, useRun } from '../app/modal';
 import { AccPill, Empty, Loading, PageHead, Pill, StatusPill } from '../components/ui';
 import ReminderDialog from '../dialogs/ReminderDialog';
+import { MsaForm, RecordCalibration } from '../dialogs/InstrumentDialogs';
 import { accDays, accState, activeOnly, calStatus, daysLeft, dueText, msaDays, msaNextDue, msaStatus, nextDue } from '../lib/rules';
 import { accreditationDraft, calibrationDraft } from '../lib/messages';
 import { saveBlob } from '../lib/files';
@@ -37,13 +38,14 @@ export default function Alerts() {
         <select value={act} onChange={(e) => setAct(e.target.value)} aria-label="Activity"><option value="">Calibration and MSA</option><option>Calibration</option><option>MSA</option></select>
       </div></div>
       <div className="card" style={{ padding: '4px 6px' }}><div className="tw"><table>
-        <thead><tr><th>Status</th><th>Activity</th><th>Instrument</th><th>Owner</th><th>Due</th><th /></tr></thead>
+        <thead><tr><th>Status</th><th>Activity</th><th>Instrument</th><th>Owner</th><th>Due</th><th>Next step</th><th>Reminder</th></tr></thead>
         <tbody>{list.length ? list.map((r) => (<tr key={r.t + r.i.id}>
             <td><StatusPill s={r.s}/></td><td>{r.t}</td>
             <td><Link className="lnk" to={`/instruments/${encodeURIComponent(r.i.id)}`}>{r.i.id}</Link> {r.i.name}</td>
             <td>{r.i.owner}</td><td>{fmt(r.due)} <span className="mute">· {dueText(r.d)}</span></td>
-            <td style={{ textAlign: 'right' }}><button className="btn" onClick={() => modal.open(<ReminderDialog draft={calibrationDraft(r.i, r.t)} subtitle={<>{r.i.id} · {r.i.name} · <StatusPill s={r.s}/></>}/>, 'min(560px,94%)')}>Send reminder</button></td>
-          </tr>)) : <Empty cols={6}>Nothing due. All instruments are within their schedules.</Empty>}</tbody>
+            <td><button className="btn p" onClick={() => modal.open(r.t === 'Calibration' ? <RecordCalibration i={r.i}/> : <MsaForm i={r.i}/>)}>{r.t === 'Calibration' ? 'Record calibration' : 'Record MSA'}</button></td>
+            <td><button className="btn" onClick={() => modal.open(<ReminderDialog draft={calibrationDraft(r.i, r.t)} subtitle={<>{r.i.id} · {r.i.name} · <StatusPill s={r.s}/></>}/>, 'min(560px,94%)')}>Send reminder</button></td>
+          </tr>)) : <Empty cols={7}>Nothing due. All instruments are within their schedules.</Empty>}</tbody>
       </table></div></div>
 
       <div className="card" style={{ marginTop: 14, paddingBottom: 6 }}>
