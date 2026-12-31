@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../app/auth';
 import { useAll } from '../app/data';
 import { activeOnly, calStatus, msaStatus } from '../lib/rules';
@@ -9,6 +9,7 @@ import { ThemeToggle } from '../app/theme';
 const NAV = [['/', 'Dashboard'], ['/instruments', 'Instruments'], ['/repairs', 'Repairs'], ['/suppliers', 'Suppliers'], ['/alerts', 'Alerts'], ['/history', 'History'], ['/users', 'Staff accounts']];
 export default function Layout() {
     const [menuOpen, setMenuOpen] = useState(false);
+    const location = useLocation();
     const { user, logout } = useAuth();
     const d = useAll();
     let badge = 0;
@@ -21,6 +22,9 @@ export default function Layout() {
         window.addEventListener('keydown', closeOnEscape);
         return () => window.removeEventListener('keydown', closeOnEscape);
     }, [menuOpen]);
+    useLayoutEffect(() => {
+        window.scrollTo(0, 0);
+    }, [location.pathname]);
     return (<div className="app">
       <aside>
         <div className="mobile-head">
